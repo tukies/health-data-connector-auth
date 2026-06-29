@@ -1,0 +1,60 @@
+# HealthBridge
+
+> HealthBridge (App Store name: "HealthBridge: Export & Sync") is an iOS app that exports Apple Health data
+> to Home Assistant, MQTT, REST/webhooks and CSV/JSON, and imports readings back into Apple Health from
+> Home Assistant entities or JSON files. It runs entirely on-device: no backend servers, no account, no tracking.
+> One-time purchase ($4.99), no subscription.
+
+Audience: Home Assistant users, self-hosters, and the quantified-self crowd who want to own and move their
+own health data rather than keep it locked in a dashboard or a cloud service.
+
+## What it does
+
+- **Export Apple Health → your infrastructure.** Selectable metrics are pushed to the destinations you configure.
+- **Import → Apple Health.** Map Home Assistant entities (or a JSON file) to writable Apple Health metrics so
+  external readings (e.g. a smart scale or glucose meter routed through Home Assistant) become a permanent record
+  in Apple Health, not just a value on a dashboard. Writes are de-duplicated by source, time and value.
+
+## Export destinations
+
+- **Home Assistant via OAuth (IndieAuth):** REST `POST /api/states`; entities like `sensor.healthbridge_step_count`. Token in iOS Keychain.
+- **Home Assistant via MQTT Discovery:** auto-discovers the broker on the local network; persistent device that survives HA restarts; includes sleep-stage sensors, a hypnogram image and the latest workout route as camera entities.
+- **Any MQTT broker:** Mosquitto/EMQX/custom, optional username/password and TLS, anonymous supported.
+- **REST endpoint / webhook:** POST JSON or CSV to any URL; optional bearer token; workout routes attached as GPX.
+- **CSV / JSON files:** written to the Files app and iCloud Drive for analysis, scripts and datasets.
+
+## Health data supported
+
+- Activity: steps, walking+running distance, active energy, exercise minutes, flights climbed, cycling distance.
+- Heart: heart rate, resting HR, HRV, walking HR, VO₂ max.
+- Body: weight, BMI, body fat %, lean body mass.
+- Vitals & respiratory: blood oxygen, blood glucose, body temperature, respiratory rate.
+- Nutrition: water, dietary energy, caffeine.
+- Sleep: per-stage durations (awake, REM, core, deep) as sensors plus a rendered hypnogram image.
+- Workouts: type, duration, distance, active energy, and GPS route as a map image / GPX file.
+
+## Sync behavior (and its limits)
+
+Apple Health is protected data, so syncing only happens while the iPhone is unlocked — there is no fixed schedule.
+The app reacts to multiple triggers (new Health data, app foreground, device unlock, iOS background refresh), which
+yields 10+ updates across a typical day of normal use. Manual "Sync now" pushes immediately. Every run is logged in
+an Activity timeline.
+
+## Privacy & architecture
+
+- No backend servers; data goes directly from the iPhone to the chosen destination.
+- No account; you only authenticate to your own Home Assistant or broker.
+- Credentials (HA tokens, MQTT passwords, REST bearer tokens) stored in the iOS Keychain.
+- MQTT discovery/connections stay on the local network (iOS Local Network permission).
+- No ads, no analytics, no third-party tracking. Demo mode lets you explore with sample data.
+
+## Links
+
+- Home / marketing page: https://tukies.github.io/health-data-connector-auth/
+- Support & FAQ: https://tukies.github.io/health-data-connector-auth/support.html
+- Issues: https://github.com/tukies/health-data-connector-auth/issues
+
+## Notes
+
+HealthBridge is independent and not affiliated with or endorsed by Apple or the Home Assistant project. Apple Health
+is a trademark of Apple Inc.; Home Assistant is a trademark of the Open Home Foundation.

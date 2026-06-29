@@ -3,12 +3,516 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HealthBridge</title>
+
+  <!-- OAuth / IndieAuth: this page is the app's client_id and MUST keep declaring the redirect URI -->
   <link rel="redirect_uri" href="healthdataconnector://auth-callback">
+
+  <title>HealthBridge — Export &amp; sync Apple Health to Home Assistant, MQTT, REST &amp; JSON</title>
+  <meta name="description" content="HealthBridge is an iOS app that exports your Apple Health data to Home Assistant, MQTT, REST/webhooks and CSV/JSON — and imports data back into Apple Health from Home Assistant or files. No account, no servers, no tracking. One-time purchase.">
+  <link rel="canonical" href="https://tukies.github.io/health-data-connector-auth/">
+  <meta name="keywords" content="Apple Health export, Home Assistant health, HealthKit to MQTT, health data to REST, export health data JSON, import data to Apple Health, self-hosted health, quantified self, HealthBridge, sleep sensor Home Assistant, workout GPS export">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="HealthBridge">
+  <meta name="theme-color" content="#0088ff">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HealthBridge">
+  <meta property="og:title" content="HealthBridge — Export &amp; sync Apple Health to your own infrastructure">
+  <meta property="og:description" content="Move Apple Health data to Home Assistant, MQTT, REST/webhooks and CSV/JSON — and import it back into Apple Health. No account, no servers, no tracking. Your data, full freedom, full privacy.">
+  <meta property="og:url" content="https://tukies.github.io/health-data-connector-auth/">
+  <meta property="og:image" content="https://tukies.github.io/health-data-connector-auth/icon.png">
+  <meta property="og:image:alt" content="HealthBridge app icon: a heart with an ECG line connected to a smartwatch, scale, sensor and Home Assistant.">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="HealthBridge — Export &amp; sync Apple Health to your own infrastructure">
+  <meta name="twitter:description" content="Export Apple Health to Home Assistant, MQTT, REST and JSON — and import it back. No account, no servers, no tracking.">
+  <meta name="twitter:image" content="https://tukies.github.io/health-data-connector-auth/icon.png">
+
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+  <!-- Structured data: helps Google and LLMs index this page as a reference -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "HealthBridge: Export & Sync",
+    "operatingSystem": "iOS",
+    "applicationCategory": "HealthApplication",
+    "applicationSubCategory": "Health data export and sync",
+    "url": "https://tukies.github.io/health-data-connector-auth/",
+    "image": "https://tukies.github.io/health-data-connector-auth/icon.png",
+    "description": "iOS app that exports Apple Health data to Home Assistant, MQTT, REST/webhooks and CSV/JSON files, and imports readings back into Apple Health from Home Assistant entities or files. Runs entirely on-device with no backend servers, no account and no tracking.",
+    "offers": {
+      "@type": "Offer",
+      "price": "4.99",
+      "priceCurrency": "USD",
+      "category": "One-time purchase"
+    },
+    "featureList": [
+      "Export Apple Health to Home Assistant via OAuth (IndieAuth) REST and MQTT Discovery",
+      "Export to any MQTT broker, REST endpoint / webhook, or CSV/JSON file",
+      "Import readings back into Apple Health from Home Assistant entities or JSON files",
+      "Sleep stages published as sensors plus a hypnogram image",
+      "Workouts with GPS routes exported as map images and GPX",
+      "On-device only: no account, no servers, no tracking"
+    ],
+    "permissions": "Apple Health (HealthKit) read/write, Local Network",
+    "isAccessibleForFree": false
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Where does my health data go?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Only to the destinations you configure. There are no HealthBridge servers and no account — data goes straight from your iPhone to your Home Assistant instance, MQTT broker, REST endpoint or file. No ads, no tracking." }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I import data back into Apple Health?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. HealthBridge can pull readings from Home Assistant entities or a JSON file and write them into Apple Health, mapped to writable metrics such as weight or blood glucose and de-duplicated so nothing doubles up. This keeps a permanent record in Health, not just a value on a dashboard." }
+      },
+      {
+        "@type": "Question",
+        "name": "Does it sync in the background?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes, but Apple Health is protected data, so HealthBridge can only sync while the iPhone is unlocked. It reacts to several triggers — new Health data, app foreground, device unlock and iOS background refresh — so with normal daily use you typically get 10+ updates spread across the day. You can also tap Sync any time." }
+      },
+      {
+        "@type": "Question",
+        "name": "Is it a subscription?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. HealthBridge is a one-time purchase with no subscription and no account." }
+      },
+      {
+        "@type": "Question",
+        "name": "Which destinations are supported?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Home Assistant (via OAuth/IndieAuth REST and via MQTT Discovery), any MQTT broker, any REST endpoint or webhook, and CSV/JSON files in the Files app and iCloud Drive." }
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --bg2: #0e141b;
+      --card: #131a22;
+      --text: #e7edf3;
+      --muted: #9aa7b4;
+      --accent: #0088ff;
+      --accent2: #00c2ff;
+      --border: #1f2a35;
+      --code-bg: #0a0e13;
+    }
+    @media (prefers-color-scheme: light) {
+      :root { --bg:#f5f7fa; --bg2:#eef2f7; --card:#ffffff; --text:#10151b; --muted:#5a6672; --border:#e3e8ee; --code-bg:#0e141b; }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+
+    /* Nav */
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: saturate(160%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .wrap { display: flex; align-items: center; gap: 16px; height: 60px; }
+    nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    nav .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    nav .links { margin-left: auto; display: flex; gap: 20px; align-items: center; }
+    nav .links a { color: var(--muted); font-size: 14px; }
+    nav .links a:hover { color: var(--text); text-decoration: none; }
+    @media (max-width: 640px) { nav .links a.hide-sm { display: none; } }
+
+    /* Hero */
+    .hero { padding: 64px 0 40px; text-align: center; }
+    .hero img.app-icon {
+      width: 116px; height: 116px; border-radius: 26px;
+      box-shadow: 0 14px 40px rgba(0,0,0,.35); margin-bottom: 22px;
+    }
+    .hero h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.15; margin: 0 0 14px; letter-spacing: -0.02em; }
+    .hero p.lead { font-size: 18px; color: var(--muted); max-width: 620px; margin: 0 auto 10px; }
+    .tagline { font-weight: 600; color: var(--text); margin: 18px 0 26px; }
+    .tagline span { color: var(--accent); }
+    .cta { display: inline-flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 22px; border-radius: 11px; font-weight: 600; font-size: 15px;
+      border: 1px solid var(--border);
+    }
+    .btn:hover { text-decoration: none; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: none; }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-ghost { background: var(--card); color: var(--text); }
+
+    /* Fact strip */
+    .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 30px 0 8px; }
+    .pill {
+      font-size: 13px; color: var(--muted); background: var(--card);
+      border: 1px solid var(--border); border-radius: 999px; padding: 6px 13px;
+    }
+    .pill strong { color: var(--text); font-weight: 600; }
+
+    /* Sections */
+    section { padding: 44px 0; border-top: 1px solid var(--border); }
+    section.first { border-top: none; }
+    h2 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.01em; }
+    .section-sub { color: var(--muted); margin: 0 0 24px; max-width: 640px; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 20px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+    .card p + p { margin-top: 8px; }
+    .card .meta { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+    .badge { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+             color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+             border-radius: 6px; padding: 2px 7px; }
+    .ico { font-size: 18px; line-height: 1; }
+
+    ul.clean { margin: 10px 0 0; padding: 0; list-style: none; }
+    ul.clean li { padding: 5px 0 5px 24px; position: relative; color: var(--muted); font-size: 14.5px; }
+    ul.clean li::before { content: "→"; position: absolute; left: 0; color: var(--accent); }
+
+    .metrics { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .metrics span { font-size: 13px; color: var(--muted); background: var(--bg2);
+                    border: 1px solid var(--border); border-radius: 7px; padding: 4px 9px; }
+
+    code { background: rgba(127,127,127,.16); padding: 1px 6px; border-radius: 5px; font-size: 0.9em; }
+    pre {
+      background: var(--code-bg); color: #d7e2ee; border: 1px solid var(--border);
+      border-radius: 11px; padding: 16px; overflow-x: auto; font-size: 13px; line-height: 1.55;
+      margin: 14px 0 0;
+    }
+    pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+    .note {
+      border-left: 3px solid var(--accent); background: var(--card);
+      border-radius: 0 10px 10px 0; padding: 14px 18px; margin-top: 16px; color: var(--muted); font-size: 14.5px;
+    }
+    .note strong { color: var(--text); }
+
+    .faq .card h3 { font-size: 15px; }
+    footer { border-top: 1px solid var(--border); padding: 32px 0 60px; color: var(--muted); font-size: 13px; }
+    footer a { color: var(--muted); text-decoration: underline; }
+    footer .legal { margin-top: 14px; line-height: 1.6; }
+  </style>
 </head>
 <body>
-  <h1>HealthBridge</h1>
-  <p>This page is the OAuth (IndieAuth) client identifier for the HealthBridge iOS app.
-     It exists so Home Assistant can verify the app's redirect URI during sign-in.</p>
+
+  <nav>
+    <div class="wrap">
+      <span class="brand"><img src="icon-320.png" alt="HealthBridge icon"> HealthBridge</span>
+      <div class="links">
+        <a href="#export" class="hide-sm">Export</a>
+        <a href="#import" class="hide-sm">Import</a>
+        <a href="#data" class="hide-sm">Data</a>
+        <a href="#privacy" class="hide-sm">Privacy</a>
+        <a href="#faq">FAQ</a>
+        <a href="support.html">Support</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap">
+      <img class="app-icon" src="icon-320.png" width="116" height="116"
+           alt="HealthBridge app icon: a heart with an ECG line linking a smartwatch, a scale, a sensor and a Home Assistant house.">
+      <h1>Your Apple Health data, wherever you actually want it.</h1>
+      <p class="lead">HealthBridge is an iPhone app that exports Apple Health to Home Assistant, MQTT, REST/webhooks
+        and CSV/JSON — and imports readings back <em>into</em> Apple Health so the record lives in Health,
+        not just on a dashboard. It runs entirely on your device.</p>
+      <p class="tagline">Your data. <span>Full freedom. Full privacy.</span></p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://apps.apple.com/app/id6785300166">Get it on the App Store</a>
+        <a class="btn btn-ghost" href="#export">See what it does</a>
+      </div>
+      <div class="facts">
+        <span class="pill"><strong>One-time</strong> $4.99</span>
+        <span class="pill">No subscription</span>
+        <span class="pill">No account</span>
+        <span class="pill">No servers</span>
+        <span class="pill">No tracking</span>
+        <span class="pill">On-device only</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- WHAT IT IS -->
+    <section class="first" id="overview">
+      <div class="wrap">
+        <h2>What it is</h2>
+        <p class="section-sub">A focused bridge between Apple Health and your own infrastructure. You pick the
+          metrics, you pick the destinations, and the data flows directly from your iPhone — in both directions.
+          There is no cloud middleman to trust and nothing to sign up for.</p>
+        <div class="grid">
+          <div class="card">
+            <h3><span class="ico">↗</span> Export out of Health</h3>
+            <p>Push steps, heart rate, sleep, workouts and more to Home Assistant, an MQTT broker, a REST endpoint,
+              or plain CSV/JSON files. Choose exactly which metrics each destination receives.</p>
+          </div>
+          <div class="card">
+            <h3><span class="ico">↘</span> Import into Health</h3>
+            <p>Pull readings from Home Assistant entities or a JSON file and write them back into Apple Health —
+              de-duplicated, with Health as the permanent system of record.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPORT / DESTINATIONS -->
+    <section id="export">
+      <div class="wrap">
+        <h2>Export destinations</h2>
+        <p class="section-sub">Four destination types, all added through a short setup wizard. Mix and match as many
+          as you like — each one keeps its own metric selection and sync schedule.</p>
+        <div class="grid">
+
+          <div class="card">
+            <h3><span class="ico">🏠</span> Home Assistant — OAuth</h3>
+            <p>Sign in to Home Assistant with its built-in IndieAuth flow (nothing to paste, token stored in the
+              iOS Keychain). Your metrics are pushed as states over the REST API.</p>
+            <p class="meta">Entities arrive as <code>sensor.healthbridge_step_count</code> and similar. Lightweight
+              and ephemeral — ideal for live values.</p>
+          </div>
+
+          <div class="card">
+            <h3><span class="ico">🏠</span> Home Assistant — MQTT</h3>
+            <p>Auto-discovers your broker on the local network and registers a proper MQTT Discovery device that
+              survives Home Assistant restarts.</p>
+            <p class="meta">Includes sleep-stage sensors, a sleep hypnogram image and your latest workout route as
+              camera/image entities.</p>
+          </div>
+
+          <div class="card">
+            <h3><span class="ico">📡</span> Any MQTT broker</h3>
+            <p>Point it at any broker (Mosquitto, EMQX, your own) with optional username/password and TLS. Anonymous
+              brokers work too. Test the connection before you save.</p>
+            <p class="meta">Useful well beyond Home Assistant — Node-RED, custom dashboards, anything that speaks MQTT.</p>
+          </div>
+
+          <div class="card">
+            <h3><span class="ico">🔗</span> REST endpoint / webhook</h3>
+            <p>POST clean JSON or CSV to any URL — your own API, n8n, Make, Zapier, a serverless function. Optional
+              bearer token. Workout GPS routes are attached as GPX.</p>
+            <p class="meta">Daily-aggregated values over the history range you choose.</p>
+          </div>
+
+          <div class="card">
+            <h3><span class="ico">📄</span> CSV / JSON files</h3>
+            <p>Write to the Files app and iCloud Drive. Open the result in a spreadsheet, a notebook, or a script —
+              raw data for experiments and datasets.</p>
+            <p class="meta">JSON or CSV, your choice per destination. Workouts include a GPX route file.</p>
+          </div>
+
+          <div class="card">
+            <h3><span class="ico">⚙️</span> Per-destination control</h3>
+            <p>Each connection has its own metric list, format, history range and auto-sync interval. Sync now from
+              the detail screen, or watch every run in the Activity timeline.</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- IMPORT -->
+    <section id="import">
+      <div class="wrap">
+        <h2>Import back into Apple Health</h2>
+        <p class="section-sub">This is the part most exporters skip. Home Assistant can track far more than your
+          phone can — body scales, glucose meters, BLE sensors, anything with an integration. HealthBridge lets you
+          route those readings back into Apple Health so they become part of your permanent health record, not just
+          a number on a dashboard.</p>
+        <div class="grid">
+          <div class="card">
+            <h3>From Home Assistant entities</h3>
+            <p>Map a Home Assistant entity to a writable Apple Health metric — for example a smart scale's
+              <code>sensor.bedroom_scale_weight</code> → Body Mass, or a glucose reading → Blood Glucose. HealthBridge
+              polls over REST and only writes when the value actually changes, so nothing duplicates.</p>
+          </div>
+          <div class="card">
+            <h3>From a JSON file</h3>
+            <p>Import weight readings from a simple JSON file (or try the bundled sample). Re-running the same import
+              is safe — entries already in Health are skipped.</p>
+            <pre><code>[
+  { "value": 74.2, "date": "2026-06-20T07:30:00Z" },
+  { "value": 74.0, "date": "2026-06-21T07:28:00Z" }
+]</code></pre>
+          </div>
+        </div>
+        <div class="note">
+          Apple Health only accepts <strong>writable</strong> metric types (such as weight, blood glucose and body
+          temperature), so imports map onto those. Readings are de-duplicated by source, time and value.
+        </div>
+      </div>
+    </section>
+
+    <!-- DATA -->
+    <section id="data">
+      <div class="wrap">
+        <h2>What it reads</h2>
+        <p class="section-sub">Around two dozen Health metrics plus full sleep and workout support. Cumulative
+          metrics are summed for the day; point-in-time metrics use the latest reading.</p>
+
+        <div class="grid">
+          <div class="card">
+            <h3>Activity</h3>
+            <div class="metrics">
+              <span>Steps</span><span>Walking + running distance</span><span>Active energy</span>
+              <span>Exercise minutes</span><span>Flights climbed</span><span>Cycling distance</span>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Heart</h3>
+            <div class="metrics">
+              <span>Heart rate</span><span>Resting HR</span><span>HRV</span><span>Walking HR</span><span>VO₂ max</span>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Body</h3>
+            <div class="metrics">
+              <span>Weight</span><span>BMI</span><span>Body fat %</span><span>Lean body mass</span>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Vitals &amp; respiratory</h3>
+            <div class="metrics">
+              <span>Blood oxygen</span><span>Blood glucose</span><span>Body temperature</span><span>Respiratory rate</span>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Nutrition</h3>
+            <div class="metrics">
+              <span>Water</span><span>Dietary energy</span><span>Caffeine</span>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Sleep &amp; workouts</h3>
+            <div class="metrics">
+              <span>Sleep stages</span><span>Hypnogram</span><span>Workouts</span><span>GPS routes</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top:14px">
+          <div class="card">
+            <h3>Sleep, in detail</h3>
+            <p>Sleep is broken into stages — awake, REM, core and deep — and published as individual sensors plus a
+              rendered hypnogram image. Put last night's sleep on an e-ink display, trigger automations from it, or
+              just keep the history.</p>
+          </div>
+          <div class="card">
+            <h3>Workouts, in detail</h3>
+            <p>Duration, distance and active energy per workout, with the GPS route rendered as a map image for
+              Home Assistant and as a GPX file for REST and file destinations. Browse routes on a native map inside
+              the app too.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SYNC -->
+    <section id="sync">
+      <div class="wrap">
+        <h2>How syncing works — honestly</h2>
+        <p class="section-sub">Worth being straight about, because iOS imposes real limits and we'd rather you know
+          them up front.</p>
+        <div class="note">
+          Apple Health is protected data, so HealthBridge can only sync <strong>while your iPhone is unlocked</strong>.
+          There's no fixed clock. Instead it reacts to several triggers — new Health data arriving, the app coming to
+          the foreground, the device being unlocked, and iOS background refresh. In practice, with normal daily phone
+          use you get <strong>10+ updates spread across the day</strong>. Need a value right now? Open the app or tap
+          Sync, and it pushes immediately.
+        </div>
+        <ul class="clean">
+          <li>Per-connection auto-sync with a configurable interval (from a minute to daily).</li>
+          <li>Catches up automatically when you unlock the phone or bring the app forward.</li>
+          <li>Every run — export or import, success or failure — is logged in the Activity tab.</li>
+          <li>Background runs skip image rendering to finish inside iOS's window; manual syncs render everything.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- PRIVACY -->
+    <section id="privacy">
+      <div class="wrap">
+        <h2>Privacy &amp; architecture</h2>
+        <p class="section-sub">The privacy story is simple because the architecture is simple: there isn't a backend.</p>
+        <div class="grid">
+          <div class="card"><h3>No servers</h3><p>Data goes straight from your iPhone to the destination you chose. There is no HealthBridge cloud in the middle.</p></div>
+          <div class="card"><h3>No account</h3><p>Nothing to sign up for. You only authenticate to <em>your</em> Home Assistant or <em>your</em> broker, if they require it.</p></div>
+          <div class="card"><h3>Credentials in the Keychain</h3><p>Home Assistant tokens, MQTT passwords and REST bearer tokens are stored in the iOS Keychain — never in plain files.</p></div>
+          <div class="card"><h3>Local network stays local</h3><p>MQTT broker discovery and connections happen on your LAN. iOS asks for Local Network permission the first time for exactly this reason.</p></div>
+          <div class="card"><h3>No ads, no tracking</h3><p>No analytics SDKs, no third-party trackers. The app does what you tell it and nothing else.</p></div>
+          <div class="card"><h3>Demo mode</h3><p>Explore the whole app with sample data — nothing is sent to your destinations and nothing is written to Apple Health.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- USE CASES -->
+    <section id="use-cases">
+      <div class="wrap">
+        <h2>A few things people do with it</h2>
+        <div class="grid">
+          <div class="card"><h3>Sleep on an e-ink display</h3><p>Push sleep stages to Home Assistant and show last night's hypnogram on a wall display, or drive automations from how you slept.</p></div>
+          <div class="card"><h3>Keep the long record</h3><p>Send smart-scale or glucose readings from Home Assistant back into Apple Health so the history survives outside the dashboard.</p></div>
+          <div class="card"><h3>Experiment with datasets</h3><p>Export to JSON or CSV and pull it into a notebook, spreadsheet or script to analyse your own data however you like.</p></div>
+          <div class="card"><h3>Wire it into anything</h3><p>POST to a REST endpoint or publish to MQTT and let n8n, Node-RED or your own service take it from there — for whatever reason you need.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="faq">
+      <div class="wrap">
+        <h2>FAQ</h2>
+        <div class="card"><h3>Where does my data go?</h3><p>Only to the destinations you configure. There are no HealthBridge servers and no account — data goes straight from your iPhone to your broker, endpoint or file. No ads, no tracking.</p></div>
+        <div class="card"><h3>Can I import data back into Apple Health?</h3><p>Yes — from Home Assistant entities or a JSON file, mapped to writable Health metrics and de-duplicated. Health becomes the permanent record, not just a dashboard tile.</p></div>
+        <div class="card"><h3>Does it sync in the background?</h3><p>Yes, but only while the device is unlocked, because Apple Health is protected. Several triggers keep it current, typically 10+ updates a day with normal use. You can always tap Sync.</p></div>
+        <div class="card"><h3>Is it a subscription?</h3><p>No. One-time purchase, no account. Buy it once and keep your data flowing.</p></div>
+        <div class="card"><h3>Do I need Home Assistant?</h3><p>No. Home Assistant is one option. You can export to a plain MQTT broker, a REST endpoint, or just CSV/JSON files.</p></div>
+        <div class="card"><h3>Sign-in with Home Assistant isn't working</h3><p>HealthBridge uses IndieAuth. Make sure your Home Assistant URL is reachable from your iPhone and that you complete the sign-in sheet. See the <a href="support.html">support page</a> for more.</p></div>
+      </div>
+    </section>
+
+    <section id="get" style="text-align:center;">
+      <div class="wrap">
+        <h2>Get HealthBridge</h2>
+        <p class="section-sub" style="margin-left:auto;margin-right:auto;">One-time purchase. Your data, full freedom, full privacy.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="https://apps.apple.com/app/id6785300166">Get it on the App Store</a>
+          <a class="btn btn-ghost" href="support.html">Support &amp; FAQ</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p><a href="index.html">Home</a> · <a href="support.html">Support</a> · <a href="https://github.com/tukies/health-data-connector-auth/issues">Report an issue</a></p>
+      <p class="legal">HealthBridge is an independent app and is not affiliated with or endorsed by Apple or the Home
+        Assistant project. Apple Health is a trademark of Apple Inc.; Home Assistant is a trademark of the Open Home
+        Foundation. All trademarks are the property of their respective owners.</p>
+    </div>
+  </footer>
+
 </body>
 </html>
