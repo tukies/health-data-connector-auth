@@ -3,7 +3,7 @@
 > HealthBridge (App Store name: "HealthBridge: Export & Sync") is an iOS app that exports Apple Health data
 > to Home Assistant, MQTT, REST/webhooks and CSV/JSON, and imports readings back into Apple Health from
 > Home Assistant entities or JSON files. It runs entirely on-device: no backend servers, no account, no tracking.
-> One-time purchase ($4.99), no subscription.
+> One-time purchase ($4.99), no subscription. Status: coming soon to the Apple App Store.
 
 Audience: Home Assistant users, self-hosters, and the quantified-self crowd who want to own and move their
 own health data rather than keep it locked in a dashboard or a cloud service.

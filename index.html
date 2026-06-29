@@ -49,7 +49,8 @@
       "@type": "Offer",
       "price": "4.99",
       "priceCurrency": "USD",
-      "category": "One-time purchase"
+      "category": "One-time purchase",
+      "availability": "https://schema.org/PreOrder"
     },
     "featureList": [
       "Export Apple Health to Home Assistant via OAuth (IndieAuth) REST and MQTT Discovery",
@@ -158,6 +159,8 @@
     .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: none; }
     .btn-primary:hover { filter: brightness(1.06); }
     .btn-ghost { background: var(--card); color: var(--text); }
+    .btn-soon { cursor: default; }
+    .btn-soon small { font-weight: 500; opacity: .85; margin-left: 2px; }
 
     /* Fact strip */
     .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 30px 0 8px; }
@@ -241,7 +244,7 @@
         not just on a dashboard. It runs entirely on your device.</p>
       <p class="tagline">Your data. <span>Full freedom. Full privacy.</span></p>
       <div class="cta">
-        <a class="btn btn-primary" href="https://apps.apple.com/app/id6785300166">Get it on the App Store</a>
+        <span class="btn btn-primary btn-soon" aria-disabled="true">Coming soon <small>· App Store</small></span>
         <a class="btn btn-ghost" href="#export">See what it does</a>
       </div>
       <div class="facts">
@@ -496,9 +499,9 @@
     <section id="get" style="text-align:center;">
       <div class="wrap">
         <h2>Get HealthBridge</h2>
-        <p class="section-sub" style="margin-left:auto;margin-right:auto;">One-time purchase. Your data, full freedom, full privacy.</p>
+        <p class="section-sub" style="margin-left:auto;margin-right:auto;">Coming soon to the App Store — a one-time purchase, no subscription. Your data, full freedom, full privacy.</p>
         <div class="cta">
-          <a class="btn btn-primary" href="https://apps.apple.com/app/id6785300166">Get it on the App Store</a>
+          <span class="btn btn-primary btn-soon" aria-disabled="true">Coming soon <small>· App Store</small></span>
           <a class="btn btn-ghost" href="support.html">Support &amp; FAQ</a>
         </div>
       </div>
